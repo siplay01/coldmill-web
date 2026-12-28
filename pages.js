@@ -1,9 +1,14 @@
-import { S, h, get, usd, day, weekday, plural, dueText, tag, empty, user, today } from './lib.js?v=e34e7ae6a5';
-import { crumbs } from './app.js?v=e34e7ae6a5';
+import { S, h, get, usd, day, weekday, plural, dueText, tag, empty, user, today } from './lib.js?v=e8f0e2c15f';
+import { crumbs } from './app.js?v=e8f0e2c15f';
+import { work, calendar } from './work.js?v=e8f0e2c15f';
+import { money } from './money.js?v=e8f0e2c15f';
+import { building } from './building.js?v=e8f0e2c15f';
+import { people, account } from './people.js?v=e8f0e2c15f';
+import { files } from './files.js?v=e8f0e2c15f';
+import { settings } from './settings.js?v=e8f0e2c15f';
 
 export const NAV = [['home', 'Home'], ['work', 'Work'], ['money', 'Money'], ['building', 'Building'], ['people', 'People'], ['files', 'Files'], ['calendar', 'Calendar'], ['settings', 'Settings']];
 export const OWNER_NAV = [['home', 'Home'], ['account', 'My account'], ['files', 'Files'], ['calendar', 'Calendar']];
-const soon = t => () => { crumbs('Workspace', t); return h`<section class="panel">${empty(t + ' is being built.', 'This is an early version. Home, records, search and sign in work now.')}</section>`; };
 export const photo = () => h`<img class="photo" alt="The building from the street">`;
 const act = x => x.type === 'bill' ? (x.state === 'Ready for review' ? 'Review' : 'View') : x.type === 'occurrence' && !x.visit ? 'Schedule' : 'View';
 export const qrow = (x, first, pick) => { const st = x.overdue ? [dueText(x.date, x.left), 't-danger'] : x.type === 'bill' && x.review && (x.left == null || x.left > 7) ? ['Needs review', 't-warning'] : x.type === 'work_order' || x.state === 'Waiting' ? [x.state, x.state === 'Waiting' ? 't-warning' : 't-neutral'] : x.date ? [dueText(x.date, x.left), x.left <= 1 ? 't-warning' : 't-neutral'] : [x.state === 'Open' ? '' : x.state, 't-neutral'], who = x.assignee_id ? user(x.assignee_id) : x.type === 'bill' ? '' : x.who || 'Nobody responsible', name = x.type === 'bill' ? `${x.title.split(' · ')[0]} · ${usd(x.amount, 1)}` : x.title, sub = x.type === 'bill' ? [x.sub, x.title.split(' · ')[1]] : [who, x.sub || x.label], hot = first && x.overdue;
@@ -12,7 +17,10 @@ export const seg = c => { const n = c.current + c.pending + c.late + c.unknown |
 async function home() {
   crumbs('Workspace', 'Overview'); const d = await get('home'), homes = S.meta.property.homes;
   const hero = sub => h`<section class="panel hero"><div><p class="lab hide-s">${S.meta.property.name} · ${homes} homes</p><h1><span class="hide-s">${weekday(today())}</span><span class="only-s">Today</span></h1>${sub}</div>${photo()}</section>`;
-  if (d.owner) return h`<div class="stack">${hero(h`<p class="sub muted">Unit ${d.unit ? +d.unit.unit : ''}</p>`)}</div>`;
+  if (d.owner) { const u = d.dues, late = u?.state === 'Late'; return h`<div class="stack">${hero(h`<p class="sub muted">${d.unit ? 'Unit ' + +d.unit.unit : 'No unit is linked to this account'}</p>`)}
+  <section class="metrics three"><a class="panel metric blue" href="#/account"><p class="lab">Your balance</p><p class="val">${u && u.state !== 'Unknown' ? usd(u.balance, 1) : 'Unknown'}</p><p class="cap">${!u || u.state === 'Unknown' ? 'No ledger is loaded' : late ? `${usd(u.late)} is late` : u.balance < 0 ? 'Paid ahead' : u.balance ? 'Not late' : 'Nothing to pay'}</p></a><a class="panel metric" href="#/account"><p class="lab">Monthly dues</p><p class="val">${usd(d.unit?.dues, 1)}</p><p class="cap">Paid through the manager, not in this app</p></a><a class="panel metric" href="#/account"><p class="lab">Last payment</p><p class="val">${u?.last_payment ? day(u.last_payment) : 'None'}</p><p class="cap">By the date in the ledger</p></a></section>
+  <div class="half"><section class="panel"><div class="ph"><h2>Coming up</h2><a href="#/calendar">Calendar →</a></div><ul class="up">${d.next.length ? d.next.map(e => h`<li><time datetime="${e.date}">${day(e.date)}</time><button class="link" data-open="${e.type}:${e.id}">${e.title}</button></li>`) : h`<li class="muted">Nothing in the next 60 days</li>`}</ul></section>
+  <section class="panel"><div class="ph"><h2>New files</h2><a href="#/files">All files →</a></div><div class="pad0">${d.files.length ? d.files.map(f => h`<div class="kv"><button class="link" data-file="${f.id}" data-name="${f.filename || f.title}">${f.title}</button><span class="cap">${day(f.date)}</span></div>`) : h`<p class="muted">No files are shared with owners yet.</p>`}</div></section></div></div>`; }
   const c = d.cash, op = c.operating, known = op.known !== false, r = c.reserve[0], need = d.queue_total;
   return h`<div class="stack">${hero(h`<p class="sub ${d.overdue ? 't-danger' : 'muted'}">${d.overdue ? `${d.overdue} overdue` : 'Nothing overdue'}<span class="hide-s"> · ${plural(need, 'item')} need${need === 1 ? 's' : ''} attention</span><span class="only-s"> · ${day(today())}</span></p>`)}
   <section class="metrics three"><a class="panel metric blue" href="#/money"><p class="lab">After open bills</p><p class="val">${known ? usd(op.after, 1) : 'Unknown'}</p><p class="cap">${known ? h`Available ${usd(op.available, 1)} − open bills ${usd(op.committed, 1)}${op.stale ? ' · bank data from ' + day(op.date) : ''}` : 'No bank balance loaded'}</p></a>
@@ -22,4 +30,4 @@ async function home() {
   <div class="stack"><section class="panel"><div class="ph"><h2>Owner dues</h2><a href="#/money/dues">Ledger →</a></div><div class="dues"><p class="big">${d.dues.counts.current} / ${homes}<span>current</span></p>${seg(d.dues.counts)}<p class="legend"><span>${d.dues.counts.current} current</span><span>${d.dues.counts.pending} pending</span><span>${d.dues.counts.late} late</span>${d.dues.counts.unknown ? h`<span>${d.dues.counts.unknown} unknown</span>` : ''}</p>${d.dues.late_units.slice(0, 4).map(u => h`<div class="kv"><button class="link" data-open="unit:${u.id}">Unit ${+u.unit}</button><b class="strong t-danger">${usd(u.late, 1)} overdue</b></div>`)}</div></section>
   <section class="panel"><div class="ph"><h2>Coming up</h2><a href="#/calendar">Calendar →</a></div><ul class="up">${d.next.length ? d.next.map(e => h`<li><time datetime="${e.date}">${day(e.date)}</time><button class="link" data-open="${e.type}:${e.id}">${e.title === e.what || e.type !== 'meeting' ? e.title : e.what === 'Meeting' ? e.title : e.what}</button></li>`) : h`<li class="muted">Nothing in the next 60 days</li>`}</ul></section></div></div></div>`;
 }
-export const PAGES = { home, ...Object.fromEntries([...NAV, ...OWNER_NAV].filter(([k]) => k !== 'home').map(([k, t]) => [k, soon(t)])) };
+export const PAGES = { home, work, money, building, people, files, calendar, settings, account };

@@ -1,12 +1,12 @@
 // Shell: sign in, navigation, search, new record, notifications.
-import { S, h, $, $$, paint, call, get, post, qs, keep, renew, hasSession, toast, dialog, head, busy, formBox, esc, tag, day, stamp, empty, plural, today, addDays, usd } from './lib.js?v=e34e7ae6a5';
-import { PAGES, NAV, OWNER_NAV } from './pages.js?v=e34e7ae6a5';
-import { openRecord, newRecord, viewFile } from './record.js?v=e34e7ae6a5';
+import { S, h, $, $$, paint, call, get, post, qs, keep, renew, hasSession, toast, dialog, head, busy, formBox, esc, tag, day, stamp, empty, plural, today, addDays, usd } from './lib.js?v=e8f0e2c15f';
+import { PAGES, NAV, OWNER_NAV } from './pages.js?v=e8f0e2c15f';
+import { openRecord, newRecord, viewFile } from './record.js?v=e8f0e2c15f';
 
 const app = $('#app'); let turn = 0, lastPage = '';
 export const go = to => { location.hash = to; };
 export function route() { const [p, q = ''] = location.hash.replace(/^#\/?/, '').split('?'); return { path: p.split('/').filter(Boolean).map(decodeURIComponent), q: Object.fromEntries(new URLSearchParams(q)) }; }
-export function setQuery(ch, replace) { const { path, q } = route(), to = '#/' + path.map(encodeURIComponent).join('/') + qs({ ...q, ...ch }); if (replace) { history.replaceState(null, '', to); render(); } else location.hash = to; }
+export function setQuery(ch, replace) { const { path, q } = route(), to = '#/' + path.map(encodeURIComponent).join('/') + qs({ ...q, ...ch }); history[replace ? 'replaceState' : 'pushState'](null, '', to); return render(); }
 
 // ---------- sign in ----------
 function signIn(msg) {
@@ -43,7 +43,7 @@ export async function render() {
   if (key !== lastPage) paint(main, h`<p class="muted">Loading</p>`);
   try {
     if (!page) { crumbs('Not found'); paint(main, empty('This page does not exist.', h`<a href="#/home">Go to Home</a>`)); return; }
-    const out = await page(r); if (me !== turn) return; paint(main, out.html ?? out); out.after?.(main); for (const i of $$('img.photo', main)) if (S.photo) i.src = S.photo; else i.removeAttribute('src');
+    const out = await page(r); if (me !== turn) return; paint(main, out.html ?? out); out.after?.(main); main.dataset.route = decodeURIComponent(location.hash.slice(2)); const on = $('.tabs [aria-current]', main), bar = on?.parentElement; if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - 40; for (const i of $$('img.photo', main)) if (S.photo) i.src = S.photo; else i.removeAttribute('src');
     if (key !== lastPage) { scrollTo(0, 0); if (lastPage) main.focus({ preventScroll: true }); } else scrollTo(0, y); lastPage = key;
   } catch (e) { if (me !== turn) return; if (e.status === 401) { keep(null); S.meta = null; return signIn(e.message); } if (e.must_change) return newPassword(true); crumbs('Error'); paint(main, h`<div class="panel">${empty(e.status === 404 ? 'This record does not exist or you do not have access.' : e.status === 403 ? 'You do not have access to this page.' : 'This page did not load.', h`${e.status ? '' : e.message + ' '}<button class="link" data-do="retry">Try again</button>`)}</div>`); if (!e.status) console.error(e.message); }
   const o = r.q.open?.match(/^([a-z_]+):(\d+)$/); if (o) openRecord(o[1], +o[2]);
@@ -83,6 +83,10 @@ document.addEventListener('click', e => {
   const f = e.target.closest('[data-file]'); if (f) return viewFile(+f.dataset.file, f.dataset.name);
 });
 document.addEventListener('keydown', e => { if (e.key === '/' && S.meta && !e.target.closest('input,textarea,select,[contenteditable],dialog')) { e.preventDefault(); searchBox(); } });
+// filters: every field with data-q writes itself into the address, so a filtered list can be shared and survives a reload
+let typing; const filter = (e, wait) => { const f = e.target.closest?.('main [data-q]'); if (!f) return; clearTimeout(typing); typing = setTimeout(() => { const at = f.selectionStart, n = f.dataset.q; setQuery({ [n]: f.type === 'checkbox' ? (f.checked ? 1 : '') : f.value.trim(), offset: '' }, true).then(() => { const x = $(`main [data-q="${n}"]`); if (x && x !== document.activeElement) { x.focus(); try { x.setSelectionRange(at, at); } catch { /* not a text field */ } } }); }, wait); };
+document.addEventListener('input', e => e.target.matches?.('input:not([type=checkbox]):not([type=date])[data-q]') && filter(e, 350)); document.addEventListener('change', e => e.target.matches?.('select[data-q],input[type=checkbox][data-q],input[type=date][data-q]') && filter(e, 0));
+document.addEventListener('click', e => { const b = e.target.closest('main [data-page]'); if (b) setQuery({ offset: +b.dataset.page || '' }).then(() => scrollTo(0, 0)); });
 addEventListener('hashchange', () => { if (!S.meta) return; for (const d of $$('dialog.drawer')) d.close(); render(); });
 addEventListener('storage', e => { if (e.key === 'cm.session' && !e.newValue && S.me) { S.access = S.meta = S.me = null; signIn('You signed out in another tab.'); } });
 theme(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);

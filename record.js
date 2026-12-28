@@ -1,6 +1,6 @@
 // The record drawer: facts, what can be done, links, files, comments and history. One drawer for every kind of record.
-import { S, h, $, $$, paint, call, get, post, patch, qs, toast, dialog, head, busy, formBox, confirmBox, usd, day, clock, stamp, tag, empty, user, can, today, raw, J, plural, dueText, diff } from './lib.js?v=e34e7ae6a5';
-import { refresh, searchBox, newMenu, go } from './app.js?v=e34e7ae6a5';
+import { S, h, $, $$, paint, call, get, post, patch, qs, toast, dialog, head, busy, formBox, confirmBox, usd, day, clock, stamp, tag, empty, user, can, today, raw, J, plural, dueText, diff } from './lib.js?v=e8f0e2c15f';
+import { refresh, searchBox, newMenu, go } from './app.js?v=e8f0e2c15f';
 
 const T = t => S.meta.types[t];
 const HIDE = { bill: ['vendor_name', 'required_reviews'], document: ['sha256', 'series_id'], occurrence: ['okey'], monthly_review: ['items', 'reviewers', 'state'], draft: ['rev'], txn: ['ext_id', 'import_id'] };
@@ -40,8 +40,8 @@ export const editRecord = (type, r, only) => { const all = editable(type, r), f 
 let drawer = null;
 export const reopen = () => { if (drawer?.open) return draw(drawer, drawer.type, drawer.rid); };
 export async function openRecord(type, id) {
-  if (type === 'bill' && S.me.role !== 'owner') return go('#/money/bills/' + id); if (type === 'area') return go('#/building/area/' + id); if (type === 'unit') return go(S.me.role === 'owner' ? '#/account' : '#/people/units/' + id); if (type === 'monthly_review') return go('#/money/review/' + id);
-  if (!drawer?.isConnected) { drawer = dialog('drawer', h`<div class="dl"><div class="db"><p class="muted">Loading</p></div></div>`); drawer.addEventListener('close', () => { const [p, q = ''] = location.hash.split('?'), x = new URLSearchParams(q); if (x.has('open')) { x.delete('open'); window.history.replaceState(null, '', p + (x.size ? '?' + x : '')); } }); drawer.addEventListener('click', act); }
+  if (type === 'bill' && S.me.role !== 'owner') return go('#/money/bills/' + id); if (['area', 'asset'].includes(type)) return go(`#/building/${type}/${id}`); if (type === 'meeting' && S.me.role !== 'owner') return go('#/files/meetings/' + id); if (type === 'unit') return go(S.me.role === 'owner' ? '#/account' : '#/people/units/' + id); if (type === 'monthly_review') return go('#/money/review/' + id);
+  if (!drawer?.open) { drawer = dialog('drawer', h`<div class="dl"><div class="db"><p class="muted">Loading</p></div></div>`); const me = drawer; drawer.addEventListener('close', () => { const [p, q = ''] = location.hash.split('?'), x = new URLSearchParams(q); if (x.get('open') === me.type + ':' + me.rid) { x.delete('open'); window.history.replaceState(null, '', p + (x.size ? '?' + x : '')); } }); drawer.addEventListener('click', act); }
   drawer.type = type; drawer.rid = id; const [p, q = ''] = (location.hash || '#/home').split('?'), x = new URLSearchParams(q); x.set('open', type + ':' + id); window.history.replaceState(null, '', p + '?' + x); await draw(drawer, type, id);
 }
 const A = (a, t, cls = '') => h`<button class="btn ${cls}" data-a="${a}">${t}</button>`;
@@ -60,8 +60,8 @@ function actions(t, r) { // only what makes sense now
 }
 async function draw(d, type, id) {
   let x; try { x = await get(`r/${type}/${id}`); } catch (e) { paint($('.dl', d), h`${head('Not available')}<div class="db">${empty(e.message)}</div>`); return; }
-  const r = d.rec = x.record, own = S.me.role === 'owner', fields = own ? {} : T(type).fields, hide = HIDE[type] || [], date = r.due && !['Done', 'Closed', 'Completed', 'Canceled', 'Skipped', 'Delivered'].includes(r.state) ? diff(today(), r.due) : null, files = x.related.filter(l => l.type === 'document'), rel = x.related.filter(l => l.type !== 'document');
-  const facts = Object.entries(fields).filter(([n]) => !hide.includes(n) && !['title', 'name', 'subject', 'state', 'checklist'].includes(n)).map(([n, f]) => [f, show(n, f, r), n]).filter(z => z[1] != null);
+  const r = d.rec = x.record, own = S.me.role === 'owner', fields = own ? {} : T(type).fields, hide = [...(HIDE[type] || []), ...(type === 'meeting' && d.classList.contains('pane') ? ['agenda', 'minutes', 'minutes_state'] : [])], date = r.due && !['Done', 'Closed', 'Completed', 'Canceled', 'Skipped', 'Delivered'].includes(r.state) ? diff(today(), r.due) : null, files = x.related.filter(l => l.type === 'document'), rel = x.related.filter(l => l.type !== 'document');
+  const facts = Object.entries(fields).filter(([n]) => !hide.includes(n) && !['title', 'name', 'subject', 'state', 'checklist'].includes(n)).map(([n, f]) => [f, show(n, f, r), n]).filter(z => z[1] != null).sort((a, b) => (b[0].type === 'html') - (a[0].type === 'html'));
   paint($('.dl', d), h`${head(h`${r._code}`, h`<button class="btn text" data-a="copylink">Copy link</button>`)}<div class="db"><div><h2>${r._title}</h2><p>${tag(r.archived ? 'Archived' : r.status || r.state)} ${date != null && date < 0 ? tag(dueText(r.due, date), 'danger') : ''} ${r.visibility && r.visibility !== 'board' ? tag(label(r.visibility), 'neutral') : ''} ${r.pay_state ? tag(r.pay_state) : ''}</p></div>
   ${type === 'document' ? h`<button class="btn primary" data-file="${r.id}" data-name="${r.filename || r.title}">Open file</button>` : ''}
   ${x.can_edit ? h`<div class="filters acts">${actions(type, r)}</div>` : ''}
@@ -83,10 +83,11 @@ export const changes = e => { const b = e.before || {}, a = e.after || {}, short
 export async function historyList(type, id) { const { events, comments } = await get(`r/${type}/${id}/activity`), all = [...events.map(e => ({ at: e.at, k: e })), ...comments.map(c => ({ at: c.at, c }))].sort((a, b) => a.at < b.at ? 1 : -1); return h`<ul>${all.map(({ k, c, at }) => c ? h`<li><b class="strong">${c.actor}</b>: ${c.body}<span class="cap"> · ${stamp(at)}</span></li>` : h`<li>${k.actor} · ${k.action}<span class="cap"> · ${stamp(at)}${k.version ? ' · version ' + k.version : ''}</span>${k.action === 'create' ? '' : h`<div class="cap">${changes(k)}</div>`}</li>`)}</ul>`; }
 async function history(d, type, id) { const el = $('[data-log]', d); try { paint(el, await historyList(type, id)); } catch (e) { paint(el, e.message); } }
 
+export function pane(el, type, id) { el.type = type; el.rid = id; el.addEventListener('click', act); return draw(el, type, id); } // the same record view inside a page
 async function act(e) {
-  const b = e.target.closest('[data-a]'); if (!b) return; const { type, rid: id, rec: r } = drawer, a = b.dataset.a, path = `r/${type}/${id}`, save = async v => { await patch(path, { ...v, version: r.version }); toast('Saved'); await refresh(); await reopen(); }, after = async m => { toast(m || 'Saved'); await refresh(); await reopen(); };
+  const b = e.target.closest('[data-a]'); if (!b) return; const { type, rid: id, rec: r } = e.currentTarget, a = b.dataset.a, path = `r/${type}/${id}`, save = async v => { await patch(path, { ...v, version: r.version }); toast('Saved'); await refresh(); await reopen(); }, after = async m => { toast(m || 'Saved'); await refresh(); await reopen(); };
   await busy(b, async () => { try {
-    if (a === 'edit') return void editRecord(type, r); if (a === 'archive') { if (await confirmBox('Archive ' + r._code + '?', 'It leaves the lists. You can restore it from the archive filter. Nothing is deleted.', 'Archive', true)) { await patch(path, { archived: 1, version: r.version }); drawer.close(); await refresh(); toast('Archived'); } return; } if (a === 'restore') return save({ archived: 0 });
+    if (a === 'edit') return void editRecord(type, r); if (a === 'archive') { if (await confirmBox('Archive ' + r._code + '?', 'It leaves the lists. You can restore it from the archive filter. Nothing is deleted.', 'Archive', true)) { await patch(path, { archived: 1, version: r.version }); drawer?.close?.(); await refresh(); toast('Archived'); } return; } if (a === 'restore') return save({ archived: 0 });
     if (a.startsWith('state:')) return save({ state: a.slice(6) }); if (a === 'copylink') { await navigator.clipboard.writeText(location.href); return toast('Link copied'); }
     if (a === 'file') return pickFiles(async fs => { const n = await upload(fs, { link_type: type, link_id: id }); if (n) after(plural(n, 'file') + ' added'); });
     if (a === 'link') return searchBox('Link a record', async x => { await post('links', { a_type: type, a_id: id, b_type: x.type, b_id: x.id }); after('Linked'); }); if (a === 'unlink') { await call('links/' + b.dataset.l, { method: 'DELETE' }); return after('Link removed'); } if (a === 'new') return newMenu({ type, id }, ['task', 'work_order', 'note', 'event', 'bill', 'file', 'draft', 'quote', 'decision']);

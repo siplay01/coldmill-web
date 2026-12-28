@@ -1,5 +1,5 @@
 // Small tools: safe HTML, server calls, dates, money, dialogs, forms.
-import { API, HEADERS } from './config.js?v=e34e7ae6a5';
+import { API, HEADERS } from './config.js?v=e8f0e2c15f';
 export const S = { me: null, meta: null, access: null, photo: null };
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ESC[c]);
@@ -42,6 +42,12 @@ const TONE = { success: ['Done', 'Closed', 'Completed', 'Reviewed', 'Paid', 'Cur
 export const tone = s => Object.keys(TONE).find(k => TONE[k].includes(s)) || 'neutral';
 export const tag = (s, t = tone(s)) => s ? h`<span class="tag ${t}">${s === 'Ready for review' ? 'Awaiting review' : s}</span>` : '';
 export const empty = (a, b = '') => h`<div class="empty"><b>${a}</b>${b}</div>`;
+// cols: [label, row => value, class]; on a phone every row becomes a card
+export const table = (cols, rows, { open, foot, none = 'Nothing here.' } = {}) => rows.length ? h`<div class="tw cards"><table><thead><tr>${cols.map(([l, , c = '']) => h`<th class="${c}">${l}</th>`)}</tr></thead><tbody>${rows.map(r => h`<tr ${open ? h`class="click" data-open="${open(r)}"` : ''}>${cols.map(([l, f, c = ''], i) => h`<td class="${c}" data-l="${l}">${i === 0 && open ? h`<button class="link" data-open="${open(r)}">${f(r)}</button>` : f(r)}</td>`)}</tr>`)}</tbody>${foot ? h`<tfoot><tr>${foot.map((v, i) => h`<td class="${cols[i][2] || ''}" data-l="${cols[i][0]}">${v}</td>`)}</tr></tfoot>` : ''}</table></div>` : empty(none);
+export const tabs = (list, on) => h`<nav class="tabs" aria-label="Views">${list.map(([to, t]) => h`<a href="${to}" ${to === on ? raw('aria-current="page"') : ''}>${t}</a>`)}</nav>`;
+export const title = (t, sub, acts = '') => h`<header class="title"><div><h1>${t}</h1>${sub ? h`<p class="sub">${sub}</p>` : ''}</div><div class="acts">${acts}</div></header>`;
+export const pickOpt = (name, label, opts, v = '') => h`<select data-q="${name}" aria-label="${label}"><option value="">${label}</option>${opts.map(o => { const [k, t] = Array.isArray(o) ? o : [o, o]; return h`<option value="${k}" ${String(k) === String(v) ? raw('selected') : ''}>${t}</option>`; })}</select>`;
+export const pager = (total, q, size) => { const o = +q.offset || 0; return total > size ? h`<div class="more"><span class="cap">${o + 1} to ${Math.min(o + size, total)} of ${total}</span><span><button class="btn" data-page="${Math.max(0, o - size)}" ${o ? '' : raw('disabled')}>Back</button> <button class="btn" data-page="${o + size}" ${o + size < total ? '' : raw('disabled')}>Next</button></span></div>` : ''; };
 export const user = id => S.meta.users.find(u => u.id === id)?.name || '';
 export const can = type => !!S.meta.types[type]?.write;
 
@@ -106,3 +112,4 @@ export async function formBox(title, fields, values, submit, { ok = 'Save', note
   form.addEventListener('submit', e => { e.preventDefault(); busy($('.df .primary', d), async () => { err.hidden = true; try { const miss = Object.entries(fields).find(([n, f]) => f.req && form.elements[n] && !form.elements[n].value.trim()); if (miss) { form.elements[miss[0]].focus(); throw new Error(miss[1].label + ' is required.'); } await submit(read(form, fields), () => d.close()); if (d.open) d.close(); } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); } }); });
   return d;
 }
+export function save(blob, name) { const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60e3); }
