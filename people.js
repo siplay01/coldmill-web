@@ -1,8 +1,8 @@
 // People: units with owners and ledger, contacts. Also the owner's own account page.
-import { S, h, $, get, post, qs, usd, day, today, plural, tag, empty, raw, toast, formBox, table, tabs, title, pickOpt, pager, can } from './lib.js?v=4ef0d714be';
-import { crumbs, refresh } from './app.js?v=4ef0d714be';
-import { pane } from './record.js?v=4ef0d714be';
-import { csvBtn } from './money.js?v=4ef0d714be';
+import { S, h, $, get, post, qs, usd, day, today, plural, tag, empty, raw, toast, formBox, table, tabs, title, pickOpt, pager, can } from './lib.js?v=b64c3ffb05';
+import { crumbs, refresh } from './app.js?v=b64c3ffb05';
+import { pane } from './record.js?v=b64c3ffb05';
+import { csvBtn } from './money.js?v=b64c3ffb05';
 
 const PT = [['#/people', 'Units'], ['#/people/contacts', 'Contacts']], neg = c => h`<span class="${c < 0 ? 't-success' : ''}">${usd(c)}</span>`;
 const LEDGER = [['Date', r => day(r.date, 1)], ['What', r => h`${r.memo || r.category}${r.memo && r.memo !== r.category ? h`<span class="cap">${r.category}</span>` : ''}`], ['Status', r => r.state === 'Posted' ? '' : tag(r.state)], ['Amount', r => neg(r.amount), 'num'], ['Balance', r => usd(r.balance), 'num']];
@@ -25,7 +25,7 @@ async function unit(id) {
   <section class="panel"><div class="ph"><h2>Ledger</h2>${csvBtn('export/charge' + qs({ unit_id: id }))}</div>${table(LEDGER, l.rows.slice(0, 60), { open: r => 'charge:' + r.id, none: 'No ledger lines.' })}${l.rows.length > 60 ? h`<p class="more cap">The latest 60 of ${l.rows.length} lines. The CSV file has all of them.</p>` : ''}</section></div>
   <div class="stack"><section class="panel"><div class="ph"><h2>Owners and residents</h2></div><div class="pad0">${people.length ? people.map(x => h`<div class="kv"><span><button class="link" data-open="contact:${x.contact_id}">${x._refs.contact_id || 'Hidden'}</button><span class="cap"> ${x.relationship}</span></span><button class="link" data-open="ownership:${x.id}">${x.start_date ? day(x.start_date, 1) : 'Start not on file'}${x.end_date ? ' to ' + day(x.end_date, 1) : x.start_date ? ' to now' : ''}</button></div>`) : h`<p class="muted">Nobody on file.</p>`}</div></section>
   ${wo.rows.length ? h`<section class="panel"><div class="ph"><h2>Repairs and requests</h2></div><div class="pad0">${wo.rows.map(w => h`<div class="kv"><button class="link" data-open="work_order:${w.id}">${w.title}</button>${tag(w.state)}</div>`)}</div></section>` : ''}<section class="panel pane"><div class="dl"></div></section></div></div>`,
-    after: main => { pane($('.pane', main), 'unit', +id); const b = $('[data-own]', main), F = S.meta.types.ownership.fields; if (b) b.onclick = () => formBox('New owner or tenant', { relationship: F.relationship, contact_id: F.contact_id, date: { type: 'date', label: 'From', req: 1 } }, { relationship: 'Owner', date: today() }, async v => { await post(`units/${id}/owner`, v); toast('Saved. The earlier period is closed.'); await refresh(); }, { note: 'Add the person to Contacts first. The old period gets an end date and stays in the history. The old owner loses sign in access.' }); } };
+    after: main => { pane($('.pane', main), 'unit', +id); const b = $('[data-own]', main), F = S.meta.types.ownership.fields; if (b) b.onclick = () => formBox('New owner or tenant', { relationship: F.relationship, contact_id: F.contact_id, date: { type: 'date', label: 'From', req: 1 } }, { relationship: 'Owner', date: today() }, async v => { await post(`units/${id}/owner`, v); toast('Saved. The earlier period is closed.'); await refresh(); }, { note: 'Add the person to Contacts first. The old period gets an end date and stays in the history. The old owner loses sign in access. Mailing address, vehicles and the contact form date are cleared for the new owner, the change history keeps them.' }); } };
 }
 async function contacts(q, top) {
   const size = 100, F = S.meta.types.contact.fields, { total, rows } = await get('r/contact' + qs({ q: q.q, role: q.role, status: q.status, archived: q.archived, offset: q.offset, sort: 'name', dir: 'asc', limit: size }));
