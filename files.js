@@ -1,8 +1,8 @@
 // Files and governance: library with batch intake, meetings, decisions, requests, messages.
-import { S, h, $, $$, get, qs, usd, day, today, clock, diff, plural, dueText, tag, empty, user, raw, toast, dialog, head, busy, table, tabs, title, pickOpt, pager, paint, can, J } from './lib.js?v=b64c3ffb05';
-import { crumbs, refresh } from './app.js?v=b64c3ffb05';
-import { pane, label, upload, pickFiles } from './record.js?v=b64c3ffb05';
-import { csvBtn } from './money.js?v=b64c3ffb05';
+import { S, h, $, $$, get, qs, usd, day, today, clock, diff, plural, dueText, tag, empty, user, raw, toast, dialog, head, busy, table, tabs, title, pickOpt, pager, paint, can, J } from './lib.js?v=13548f4413';
+import { crumbs, refresh } from './app.js?v=13548f4413';
+import { pane, label, upload, pickFiles } from './record.js?v=13548f4413';
+import { csvBtn } from './money.js?v=13548f4413';
 
 const FT = [['#/files', 'Library'], ['#/files/meetings', 'Meetings'], ['#/files/decisions', 'Decisions'], ['#/files/requests', 'Requests and obligations'], ['#/files/messages', 'Messages']], own = () => S.me.role === 'owner', nav = on => tabs(own() ? FT.slice(0, 2) : FT, on);
 const find = (q, t) => h`<input class="grow" type="search" data-q="q" value="${q.q || ''}" placeholder="${t}" aria-label="${t}">`, arch = q => own() ? '' : h`<label class="check"><input type="checkbox" data-q="archived" ${q.archived ? raw('checked') : ''}>Archived</label>`, add = (t, l) => can(t) ? h`<button class="btn primary" data-new="${t}">${l}</button>` : '';

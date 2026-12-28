@@ -1,6 +1,6 @@
 // Loading the manager's owner ledger and a budget file: choose, preview, load.
-import { S, h, $, get, post, usd, day, today, stamp, plural, tag, empty, raw, toast, busy, table, title, paint, J } from './lib.js?v=b64c3ffb05';
-import { go } from './app.js?v=b64c3ffb05';
+import { S, h, $, get, post, usd, day, today, stamp, plural, tag, empty, raw, toast, busy, table, title, paint, J } from './lib.js?v=13548f4413';
+import { go } from './app.js?v=13548f4413';
 
 const KIND = {
   ledger: { back: ['#/money/dues', 'Dues'], name: 'Owner ledger', text: 'CSV file with the owner ledger from the manager. Lines that are already here are skipped. Nothing is saved until you press Load.', cols: { unit: 'Unit', date: 'Date', desc: 'Description', amount: 'Amount, minus is a payment', charge: 'Charges', payment: 'Payments', account: 'Type of charge' } },
