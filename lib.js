@@ -1,5 +1,5 @@
 // Small tools: safe HTML, server calls, dates, money, dialogs, forms.
-import { API } from './config.js';
+import { API, HEADERS } from './config.js';
 export const S = { me: null, meta: null, access: null, photo: null };
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ESC[c]);
@@ -16,9 +16,9 @@ const store = { get: () => { try { return localStorage.getItem(KEY); } catch { r
 export const hasSession = () => !!store.get();
 export function keep(t) { S.access = t?.access || null; store.set(t?.refresh || null); }
 const lock = fn => navigator.locks ? navigator.locks.request('cm.refresh', fn) : fn(); // two tabs must not use the same refresh token
-export function renew() { return refreshing ||= lock(async () => { const refresh = store.get(); if (!refresh) return false; const r = await fetch(API + 'refresh', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ refresh }) }); if (r.status === 401) { if (store.get() === refresh) keep(null); return false; } if (!r.ok) throw new Error('The server did not answer. Try again.'); keep(await r.json()); return true; }).finally(() => { refreshing = null; }); }
+export function renew() { return refreshing ||= lock(async () => { const refresh = store.get(); if (!refresh) return false; const r = await fetch(API + 'refresh', { method: 'POST', headers: { ...HEADERS, 'content-type': 'application/json' }, body: JSON.stringify({ refresh }) }); if (r.status === 401) { if (store.get() === refresh) keep(null); return false; } if (!r.ok) throw new Error('The server did not answer. Try again.'); keep(await r.json()); return true; }).finally(() => { refreshing = null; }); }
 export async function call(path, { method = 'GET', body, blob, again } = {}) {
-  let r; try { r = await fetch(API + path, { method, headers: { ...(S.access ? { authorization: 'Bearer ' + S.access } : {}), ...(body && !(body instanceof FormData) ? { 'content-type': 'application/json' } : {}) }, body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined }); } catch { throw new Error('No connection. Check the internet and try again.'); }
+  let r; try { r = await fetch(API + path, { method, headers: { ...HEADERS, ...(S.access ? { authorization: 'Bearer ' + S.access } : {}), ...(body && !(body instanceof FormData) ? { 'content-type': 'application/json' } : {}) }, body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined }); } catch { throw new Error('No connection. Check the internet and try again.'); }
   if (r.status === 401 && !again && path !== 'signin') { if (await renew()) return call(path, { method, body, blob, again: true }); const e = new Error('Please sign in again.'); e.status = 401; throw e; }
   if (!r.ok) { const j = await r.json().catch(() => ({})); throw Object.assign(new Error(j.error || 'Something went wrong. Try again.'), j, { status: r.status }); }
   return blob ? r.blob() : r.json();
