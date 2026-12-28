@@ -1,8 +1,8 @@
 // Work (mine, the board's, all tasks, notes) and the calendar.
-import { S, h, $, $$, get, patch, qs, day, today, addDays, weekday, clock, diff, plural, dueText, tag, empty, user, raw, toast, formBox, busy, table, tabs, title, pickOpt, pager, J } from './lib.js?v=13548f4413';
-import { crumbs, setQuery, refresh } from './app.js?v=13548f4413';
-import { qrow } from './pages.js?v=13548f4413';
-import { pane } from './record.js?v=13548f4413';
+import { S, h, $, $$, get, patch, qs, day, today, addDays, weekday, clock, diff, plural, dueText, tag, empty, user, raw, toast, formBox, busy, table, tabs, title, pickOpt, pager, J } from './lib.js?v=7de77d1465';
+import { crumbs, setQuery, refresh } from './app.js?v=7de77d1465';
+import { qrow } from './pages.js?v=7de77d1465';
+import { pane } from './record.js?v=7de77d1465';
 
 const WT = [['#/work', 'My work'], ['#/work/board', 'Board'], ['#/work/all', 'All tasks'], ['#/work/notes', 'Notes']];
 const people = () => S.meta.users.map(u => [u.id, u.name]);

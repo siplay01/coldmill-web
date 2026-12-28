@@ -1,9 +1,9 @@
 // Money: overview, bank lines and import, bills and their review, dues, budget, reports, monthly review.
-import { S, h, $, $$, get, post, call, qs, usd, day, today, diff, clock, stamp, plural, dueText, tag, empty, user, raw, toast, formBox, confirmBox, busy, table, tabs, title, pickOpt, pager, paint, save, J, MONTHS, cents, can, addDays } from './lib.js?v=13548f4413';
-import { crumbs, setQuery, refresh, go, searchBox } from './app.js?v=13548f4413';
-import { seg } from './pages.js?v=13548f4413';
-import { sheet } from './sheets.js?v=13548f4413';
-import { viewFile, historyList, editRecord, upload, pickFiles } from './record.js?v=13548f4413';
+import { S, h, $, $$, get, post, call, qs, usd, day, today, diff, clock, stamp, plural, dueText, tag, empty, user, raw, toast, formBox, confirmBox, busy, table, tabs, title, pickOpt, pager, paint, save, J, MONTHS, cents, can, addDays } from './lib.js?v=7de77d1465';
+import { crumbs, setQuery, refresh, go, searchBox } from './app.js?v=7de77d1465';
+import { seg } from './pages.js?v=7de77d1465';
+import { sheet } from './sheets.js?v=7de77d1465';
+import { viewFile, historyList, editRecord, upload, pickFiles } from './record.js?v=7de77d1465';
 
 const MT = [['#/money', 'Overview'], ['#/money/bank', 'Bank'], ['#/money/bills', 'Bills'], ['#/money/dues', 'Dues'], ['#/money/budget', 'Budget'], ['#/money/reports', 'Reports'], ['#/money/review', 'Monthly review']];
 const director = () => ['admin', 'board'].includes(S.me.role), nav = on => tabs(MT.filter(([to]) => director() || !['#/money/review'].includes(to)), on);

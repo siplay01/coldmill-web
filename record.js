@@ -1,6 +1,6 @@
 // The record drawer: facts, what can be done, links, files, comments and history. One drawer for every kind of record.
-import { S, h, $, $$, paint, call, get, post, patch, qs, toast, dialog, head, busy, formBox, confirmBox, usd, day, clock, stamp, tag, empty, user, can, today, raw, J, plural, dueText, diff } from './lib.js?v=13548f4413';
-import { refresh, searchBox, newMenu, go } from './app.js?v=13548f4413';
+import { S, h, $, $$, paint, call, get, post, patch, qs, toast, dialog, head, busy, formBox, confirmBox, usd, day, clock, stamp, tag, empty, user, can, today, raw, J, plural, dueText, diff } from './lib.js?v=7de77d1465';
+import { refresh, searchBox, newMenu, go } from './app.js?v=7de77d1465';
 
 const T = t => S.meta.types[t];
 const HIDE = { bill: ['vendor_name', 'required_reviews'], document: ['sha256', 'series_id'], occurrence: ['okey'], monthly_review: ['items', 'reviewers', 'state'], draft: ['rev'], txn: ['ext_id', 'import_id'] };
@@ -28,7 +28,8 @@ export const pickFiles = (done, multiple = true) => { const i = document.createE
 
 export const editable = (t, r) => Object.fromEntries(Object.entries(T(t).fields).filter(([n, f]) => !f.ro && !(t === 'monthly_review' && n === 'period' && r)));
 const SHORT = { task: ['title', 'assignee_id', 'due', 'priority', 'body', 'checklist', 'state', 'followup', 'remind', 'tags', 'visibility'], work_order: ['title', 'asset_id', 'priority', 'assignee_id', 'vendor_id', 'due', 'requestor', 'unit_id', 'body', 'visibility'] };
-const twice = async (send, ask = true) => { try { return await send(false); } catch (e) { if (!ask || e.status !== 409 || !e.duplicate || !confirm(e.message + ' Is this really a second one? OK adds it.')) throw e; return send(true); } };
+const twice = async (send, ask = true) => { try { return await send(false); } catch (e) { const q = e.status !== 409 ? '' : e.confirm ? ' Save it?' : ask && e.duplicate ? ' Is this really a second one? OK adds it.' : ''; if (!q || !confirm(e.message + q)) throw e; return send(true); } };
+const change = (path, v) => twice(again => patch(path, { ...v, ...again && { _again: true } }), false);
 export async function newRecord(type, set = {}, link) {
   if (type === 'file') return pickFiles(async fs => { const n = await upload(fs, link ? { link_type: link.type, link_id: link.id } : {}); if (n) { toast(plural(n, 'file') + ' saved'); refresh(); } });
   const all = editable(type), f = SHORT[type] ? Object.fromEntries(SHORT[type].map(n => [n, all[n]])) : all;
@@ -36,7 +37,7 @@ export async function newRecord(type, set = {}, link) {
   const defs = Object.fromEntries(Object.entries(f).filter(([, x]) => x.def != null).map(([n, x]) => [n, x.def])); if (type === 'txn') defs.date = today();
   return formBox('New ' + T(type).label.toLowerCase(), f, { ...defs, ...set }, async v => { const r = await twice(again => post('r/' + type, { ...Object.fromEntries(Object.entries(v).filter(([, x]) => x != null)), ...(link ? { _link: link } : {}), ...again && { _again: true } }), type === 'charge'); toast(`${r._code} saved`); await refresh(); if (!link) type === 'bill' ? go('#/money/bills/' + r.id) : openRecord(type, r.id); }, { ok: 'Create', note: type === 'draft' ? 'This only saves a text. Nothing is sent.' : type === 'bill' ? 'This records the bill. It does not pay it.' : '' });
 }
-export const editRecord = (type, r, only) => { const all = editable(type, r), f = only ? Object.fromEntries(only.map(n => [n, all[n]])) : all; return formBox(`Edit ${r._code}`, f, r, async v => { try { await patch(`r/${type}/${r.id}`, { ...v, version: r.version }); } catch (e) { if (e.status === 409 && e.current) throw new Error(e.message + ' Close this form to see the new version.'); throw e; } toast('Saved'); await refresh(); reopen(); }); };
+export const editRecord = (type, r, only) => { const all = editable(type, r), f = only ? Object.fromEntries(only.map(n => [n, all[n]])) : all; return formBox(`Edit ${r._code}`, f, r, async v => { try { await change(`r/${type}/${r.id}`, { ...v, version: r.version }); } catch (e) { if (e.status === 409 && e.current) throw new Error(e.message + ' Close this form to see the new version.'); throw e; } toast('Saved'); await refresh(); reopen(); }); };
 
 let drawer = null;
 export const reopen = () => { if (drawer?.open) return draw(drawer, drawer.type, drawer.rid); };
@@ -86,9 +87,9 @@ async function history(d, type, id) { const el = $('[data-log]', d); try { paint
 
 export function pane(el, type, id) { el.type = type; el.rid = id; el.addEventListener('click', act); return draw(el, type, id); } // the same record view inside a page
 async function act(e) {
-  const b = e.target.closest('[data-a]'); if (!b) return; const { type, rid: id, rec: r } = e.currentTarget, a = b.dataset.a, path = `r/${type}/${id}`, save = async v => { await patch(path, { ...v, version: r.version }); toast('Saved'); await refresh(); await reopen(); }, after = async m => { toast(m || 'Saved'); await refresh(); await reopen(); };
+  const b = e.target.closest('[data-a]'); if (!b) return; const { type, rid: id, rec: r } = e.currentTarget, a = b.dataset.a, path = `r/${type}/${id}`, save = async v => { await change(path, { ...v, version: r.version }); toast('Saved'); await refresh(); await reopen(); }, after = async m => { toast(m || 'Saved'); await refresh(); await reopen(); };
   await busy(b, async () => { try {
-    if (a === 'edit') return void editRecord(type, r); if (a === 'archive') { if (await confirmBox('Archive ' + r._code + '?', 'It leaves the lists. You can restore it from the archive filter. Nothing is deleted.', 'Archive', true)) { await patch(path, { archived: 1, version: r.version }); drawer?.close?.(); await refresh(); toast('Archived'); } return; } if (a === 'restore') return save({ archived: 0 });
+    if (a === 'edit') return void editRecord(type, r); if (a === 'archive') { if (await confirmBox('Archive ' + r._code + '?', 'It leaves the lists. You can restore it from the archive filter. Nothing is deleted.', 'Archive', true)) { await change(path, { archived: 1, version: r.version }); drawer?.close?.(); await refresh(); toast('Archived'); } return; } if (a === 'restore') return save({ archived: 0 });
     if (a.startsWith('state:')) return save({ state: a.slice(6) }); if (a === 'copylink') { await navigator.clipboard.writeText(location.href); return toast('Link copied'); }
     if (a === 'file') return pickFiles(async fs => { const n = await upload(fs, { link_type: type, link_id: id }); if (n) after(plural(n, 'file') + ' added'); });
     if (a === 'link') return searchBox('Link a record', async x => { await post('links', { a_type: type, a_id: id, b_type: x.type, b_id: x.id }); after('Linked'); }); if (a === 'unlink') { await call('links/' + b.dataset.l, { method: 'DELETE' }); return after('Link removed'); } if (a === 'new') return newMenu({ type, id }, ['task', 'work_order', 'note', 'event', 'bill', 'file', 'draft', 'quote', 'decision']);
