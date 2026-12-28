@@ -1,5 +1,5 @@
 // Small tools: safe HTML, server calls, dates, money, dialogs, forms.
-import { API, HEADERS } from './config.js?v=d6131bc3e6';
+import { API, HEADERS } from './config.js?v=4ef0d714be';
 export const S = { me: null, meta: null, access: null, photo: null };
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ESC[c]);

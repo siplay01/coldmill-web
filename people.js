@@ -1,8 +1,8 @@
 // People: units with owners and ledger, contacts. Also the owner's own account page.
-import { S, h, $, get, post, qs, usd, day, today, plural, tag, empty, raw, toast, formBox, table, tabs, title, pickOpt, pager, can } from './lib.js?v=d6131bc3e6';
-import { crumbs, refresh } from './app.js?v=d6131bc3e6';
-import { pane } from './record.js?v=d6131bc3e6';
-import { csvBtn } from './money.js?v=d6131bc3e6';
+import { S, h, $, get, post, qs, usd, day, today, plural, tag, empty, raw, toast, formBox, table, tabs, title, pickOpt, pager, can } from './lib.js?v=4ef0d714be';
+import { crumbs, refresh } from './app.js?v=4ef0d714be';
+import { pane } from './record.js?v=4ef0d714be';
+import { csvBtn } from './money.js?v=4ef0d714be';
 
 const PT = [['#/people', 'Units'], ['#/people/contacts', 'Contacts']], neg = c => h`<span class="${c < 0 ? 't-success' : ''}">${usd(c)}</span>`;
 const LEDGER = [['Date', r => day(r.date, 1)], ['What', r => h`${r.memo || r.category}${r.memo && r.memo !== r.category ? h`<span class="cap">${r.category}</span>` : ''}`], ['Status', r => r.state === 'Posted' ? '' : tag(r.state)], ['Amount', r => neg(r.amount), 'num'], ['Balance', r => usd(r.balance), 'num']];

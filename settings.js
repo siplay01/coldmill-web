@@ -1,7 +1,7 @@
 // Settings: my account, accounts, rules, reminders, change history, export.
-import { S, h, $, get, post, patch, call, qs, day, stamp, tag, empty, toast, formBox, confirmBox, busy, table, tabs, title, pickOpt, save, today, dialog, head } from './lib.js?v=d6131bc3e6';
-import { crumbs, refresh, newPassword, signOut, setTheme, theme } from './app.js?v=d6131bc3e6';
-import { changes } from './record.js?v=d6131bc3e6';
+import { S, h, $, get, post, patch, call, qs, day, stamp, tag, empty, toast, formBox, confirmBox, busy, table, tabs, title, pickOpt, save, today, dialog, head } from './lib.js?v=4ef0d714be';
+import { crumbs, refresh, newPassword, signOut, setTheme, theme } from './app.js?v=4ef0d714be';
+import { changes } from './record.js?v=4ef0d714be';
 
 const ROLE = { admin: 'Admin', board: 'Board', manager: 'Manager', owner: 'Owner' }, admin = () => S.me.role === 'admin';
 const ST = () => [['#/settings', 'My account'], ...(admin() ? [['#/settings/accounts', 'Accounts'], ['#/settings/rules', 'Rules']] : []), ...(S.me.role === 'manager' ? [] : [['#/settings/reminders', 'Reminders'], ['#/settings/history', 'Change history']]), ...(admin() ? [['#/settings/export', 'Export']] : [])];
