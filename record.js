@@ -1,6 +1,6 @@
 // The record drawer: facts, what can be done, links, files, comments and history. One drawer for every kind of record.
-import { S, h, $, $$, paint, call, get, post, patch, qs, toast, dialog, head, busy, formBox, confirmBox, usd, day, clock, stamp, tag, empty, user, can, today, raw, J, plural, dueText, diff } from './lib.js';
-import { refresh, searchBox, newMenu, go } from './app.js';
+import { S, h, $, $$, paint, call, get, post, patch, qs, toast, dialog, head, busy, formBox, confirmBox, usd, day, clock, stamp, tag, empty, user, can, today, raw, J, plural, dueText, diff } from './lib.js?v=d4cf10ee83';
+import { refresh, searchBox, newMenu, go } from './app.js?v=d4cf10ee83';
 
 const T = t => S.meta.types[t];
 const HIDE = { bill: ['vendor_name', 'required_reviews'], document: ['sha256', 'series_id'], occurrence: ['okey'], monthly_review: ['items', 'reviewers', 'state'], draft: ['rev'], txn: ['ext_id', 'import_id'] };

@@ -1,5 +1,5 @@
-import { S, h, get, usd, day, weekday, plural, dueText, tag, empty, user, today } from './lib.js';
-import { crumbs } from './app.js';
+import { S, h, get, usd, day, weekday, plural, dueText, tag, empty, user, today } from './lib.js?v=d4cf10ee83';
+import { crumbs } from './app.js?v=d4cf10ee83';
 
 export const NAV = [['home', 'Home'], ['work', 'Work'], ['money', 'Money'], ['building', 'Building'], ['people', 'People'], ['files', 'Files'], ['calendar', 'Calendar'], ['settings', 'Settings']];
 export const OWNER_NAV = [['home', 'Home'], ['account', 'My account'], ['files', 'Files'], ['calendar', 'Calendar']];
