@@ -1,7 +1,7 @@
 // Shell: sign in, navigation, search, new record, notifications.
-import { S, h, $, $$, paint, call, get, post, qs, keep, renew, hasSession, toast, dialog, head, busy, formBox, esc, tag, day, stamp, empty, plural, today, addDays, usd } from './lib.js?v=d4cf10ee83';
-import { PAGES, NAV, OWNER_NAV } from './pages.js?v=d4cf10ee83';
-import { openRecord, newRecord, viewFile } from './record.js?v=d4cf10ee83';
+import { S, h, $, $$, paint, call, get, post, qs, keep, renew, hasSession, toast, dialog, head, busy, formBox, esc, tag, day, stamp, empty, plural, today, addDays, usd } from './lib.js?v=e34e7ae6a5';
+import { PAGES, NAV, OWNER_NAV } from './pages.js?v=e34e7ae6a5';
+import { openRecord, newRecord, viewFile } from './record.js?v=e34e7ae6a5';
 
 const app = $('#app'); let turn = 0, lastPage = '';
 export const go = to => { location.hash = to; };

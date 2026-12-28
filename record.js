@@ -1,6 +1,6 @@
 // The record drawer: facts, what can be done, links, files, comments and history. One drawer for every kind of record.
-import { S, h, $, $$, paint, call, get, post, patch, qs, toast, dialog, head, busy, formBox, confirmBox, usd, day, clock, stamp, tag, empty, user, can, today, raw, J, plural, dueText, diff } from './lib.js?v=d4cf10ee83';
-import { refresh, searchBox, newMenu, go } from './app.js?v=d4cf10ee83';
+import { S, h, $, $$, paint, call, get, post, patch, qs, toast, dialog, head, busy, formBox, confirmBox, usd, day, clock, stamp, tag, empty, user, can, today, raw, J, plural, dueText, diff } from './lib.js?v=e34e7ae6a5';
+import { refresh, searchBox, newMenu, go } from './app.js?v=e34e7ae6a5';
 
 const T = t => S.meta.types[t];
 const HIDE = { bill: ['vendor_name', 'required_reviews'], document: ['sha256', 'series_id'], occurrence: ['okey'], monthly_review: ['items', 'reviewers', 'state'], draft: ['rev'], txn: ['ext_id', 'import_id'] };
@@ -41,8 +41,8 @@ let drawer = null;
 export const reopen = () => { if (drawer?.open) return draw(drawer, drawer.type, drawer.rid); };
 export async function openRecord(type, id) {
   if (type === 'bill' && S.me.role !== 'owner') return go('#/money/bills/' + id); if (type === 'area') return go('#/building/area/' + id); if (type === 'unit') return go(S.me.role === 'owner' ? '#/account' : '#/people/units/' + id); if (type === 'monthly_review') return go('#/money/review/' + id);
-  if (!drawer?.isConnected) { drawer = dialog('drawer', h`<div class="dl"><div class="db"><p class="muted">Loading</p></div></div>`); drawer.addEventListener('close', () => { const [p, q = ''] = location.hash.split('?'), x = new URLSearchParams(q); if (x.has('open')) { x.delete('open'); history.replaceState(null, '', p + (x.size ? '?' + x : '')); } }); drawer.addEventListener('click', act); }
-  drawer.type = type; drawer.rid = id; const [p, q = ''] = (location.hash || '#/home').split('?'), x = new URLSearchParams(q); x.set('open', type + ':' + id); history.replaceState(null, '', p + '?' + x); await draw(drawer, type, id);
+  if (!drawer?.isConnected) { drawer = dialog('drawer', h`<div class="dl"><div class="db"><p class="muted">Loading</p></div></div>`); drawer.addEventListener('close', () => { const [p, q = ''] = location.hash.split('?'), x = new URLSearchParams(q); if (x.has('open')) { x.delete('open'); window.history.replaceState(null, '', p + (x.size ? '?' + x : '')); } }); drawer.addEventListener('click', act); }
+  drawer.type = type; drawer.rid = id; const [p, q = ''] = (location.hash || '#/home').split('?'), x = new URLSearchParams(q); x.set('open', type + ':' + id); window.history.replaceState(null, '', p + '?' + x); await draw(drawer, type, id);
 }
 const A = (a, t, cls = '') => h`<button class="btn ${cls}" data-a="${a}">${t}</button>`;
 function actions(t, r) { // only what makes sense now
