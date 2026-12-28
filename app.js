@@ -1,7 +1,7 @@
 // Shell: sign in, navigation, search, new record, notifications.
-import { S, h, $, $$, paint, call, get, post, qs, keep, renew, hasSession, toast, dialog, head, busy, formBox, esc, tag, day, stamp, empty, plural, today, addDays, usd } from './lib.js?v=e8f0e2c15f';
-import { PAGES, NAV, OWNER_NAV } from './pages.js?v=e8f0e2c15f';
-import { openRecord, newRecord, viewFile } from './record.js?v=e8f0e2c15f';
+import { S, h, $, $$, paint, call, get, post, qs, keep, renew, hasSession, toast, dialog, head, busy, formBox, esc, tag, day, stamp, empty, plural, today, addDays, usd } from './lib.js?v=d6131bc3e6';
+import { PAGES, NAV, OWNER_NAV } from './pages.js?v=d6131bc3e6';
+import { openRecord, newRecord, viewFile } from './record.js?v=d6131bc3e6';
 
 const app = $('#app'); let turn = 0, lastPage = '';
 export const go = to => { location.hash = to; };
@@ -26,13 +26,13 @@ export async function signOut() { try { await post('signout'); } catch { /* alre
 // ---------- shell ----------
 async function start(u, pw) {
   S.me = u; if (u.must_change) return newPassword(true, pw);
-  S.meta = await get('meta'); S.me = S.meta.user; document.body.classList.toggle('is-sample', !!S.meta.sample); shell(); await render();
+  S.meta = await get('meta'); S.me = S.meta.user; shell(); await render();
   if (!S.photo) call('photo', { blob: true }).then(b => { S.photo = URL.createObjectURL(b); for (const i of $$('img.photo')) i.src = S.photo; }).catch(() => {});
 }
 const nav = () => S.me.role === 'owner' ? OWNER_NAV : NAV, ROLE = { admin: 'Admin', board: 'Board', manager: 'Manager', owner: 'Owner' };
 function shell() {
   const own = S.me.role === 'owner', bar = own ? nav().slice(0, 3) : nav().filter(n => ['home', 'work', 'money'].includes(n[0]));
-  paint(app, h`<a class="sr" href="#main">Skip to content</a><div class="shell"><aside class="rail"><a class="brand" href="#/home"><span class="logo">CM</span><span><b>${S.meta.property.name}</b><small>${own ? 'Owner access' : 'Board workspace'}</small></span></a><nav aria-label="Main">${nav().map(([k, t]) => h`<a href="#/${k}" data-nav="${k}">${t}</a>`)}</nav><button class="who" data-do="me">${S.meta.sample ? 'Demo workspace · ' : S.me.name + ' · '}${ROLE[S.me.role]}</button></aside><div><header class="top"><span class="m-brand">${S.meta.property.name}</span><div class="crumbs" id="crumbs"></div><span class="tag sample">Demo</span>${own ? '' : h`<button class="btn hide-s" data-do="inbox" id="bell">Inbox</button>`}<button class="btn search" data-do="search"><span class="hide-s">Search records</span><span class="only-s">Search</span></button>${own ? '' : h`<button class="btn primary" data-do="new">+ New</button>`}</header><main id="main" tabindex="-1"></main></div></div><nav class="bar" aria-label="Main, phone">${bar.map(([k, t]) => h`<a href="#/${k}" data-nav="${k}">${t}</a>`)}<button data-do="more">More</button></nav>`);
+  paint(app, h`<a class="sr" href="#main">Skip to content</a><div class="shell"><aside class="rail"><a class="brand" href="#/home"><span class="logo">CM</span><span><b>${S.meta.property.name}</b><small>${own ? 'Owner access' : 'Board workspace'}</small></span></a><nav aria-label="Main">${nav().map(([k, t]) => h`<a href="#/${k}" data-nav="${k}">${t}</a>`)}</nav><button class="who" data-do="me">${S.meta.sample ? 'Demo workspace · ' : S.me.name + ' · '}${ROLE[S.me.role]}</button></aside><div><header class="top"><span class="m-brand">${S.meta.property.name}</span><div class="crumbs" id="crumbs"></div>${own ? '' : h`<button class="btn hide-s" data-do="inbox" id="bell">Inbox</button>`}<button class="btn search" data-do="search"><span class="hide-s">Search records</span><span class="only-s">Search</span></button>${own ? '' : h`<button class="btn primary" data-do="new">+ New</button>`}</header><main id="main" tabindex="-1"></main></div></div><nav class="bar" aria-label="Main, phone">${bar.map(([k, t]) => h`<a href="#/${k}" data-nav="${k}">${t}</a>`)}<button data-do="more">More</button></nav>`);
   bell();
 }
 export async function bell() { if (S.me.role === 'owner') return; try { const n = (await get('notifications')).unread, b = $('#bell'); if (b) b.textContent = n ? `Inbox · ${n > 99 ? '99+' : n}` : 'Inbox'; S.unread = n; } catch { /* shown on the next page */ } }

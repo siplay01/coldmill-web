@@ -1,5 +1,5 @@
 // Small tools: safe HTML, server calls, dates, money, dialogs, forms.
-import { API, HEADERS } from './config.js?v=e8f0e2c15f';
+import { API, HEADERS } from './config.js?v=d6131bc3e6';
 export const S = { me: null, meta: null, access: null, photo: null };
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ESC[c]);
@@ -29,15 +29,16 @@ export const qs = o => { const p = new URLSearchParams(); for (const [k, v] of O
 // ---------- words ----------
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; export const MONTHS = MON;
 export const usd = (c, short) => c == null ? 'Unknown' : (c < 0 ? '−' : '') + '$' + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: short && c % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 });
-export const day = (d, full) => { if (!d) return ''; const [y, m, x] = d.slice(0, 10).split('-').map(Number); return `${MON[m - 1]} ${x}` + (full || String(y) !== today().slice(0, 4) ? `, ${y}` : ''); };
+export const day = (d, full) => { if (!d) return ''; const [y, m, x] = d.slice(0, 10).split('-').map(Number); return `${MON[m - 1]}\u00a0${x}` + (full || String(y) !== today().slice(0, 4) ? `,\u00a0${y}` : ''); };
 export const today = () => S.meta?.today || new Date().toISOString().slice(0, 10);
 export const addDays = (d, n) => new Date(Date.parse(d + 'T00:00Z') + n * 864e5).toISOString().slice(0, 10);
 export const diff = (a, b) => Math.round((Date.parse(b + 'T00:00Z') - Date.parse(a + 'T00:00Z')) / 864e5);
 export const weekday = (d, o = { weekday: 'long', month: 'long', day: 'numeric' }) => new Date(d + 'T12:00Z').toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
 export const clock = t => { if (!t) return ''; const [a, b] = t.split(':').map(Number); return `${a % 12 || 12}:${String(b).padStart(2, '0')} ${a < 12 ? 'AM' : 'PM'}`; };
 export const stamp = iso => iso ? new Date(iso).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-export const plural = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`;
-export const dueText = (date, left) => left == null ? '' : left < 0 ? plural(-left, 'day') + ' overdue' : left === 0 ? 'Due today' : 'Due ' + day(date);
+export const plural = (n, a, b = a + 's') => `${n.toLocaleString('en-US')} ${n === 1 ? a : b}`;
+const late = n => n < 90 ? plural(n, 'day') : n < 730 ? plural(Math.floor(n / 30.44), 'month') : plural(Math.floor(n / 365.25), 'year');
+export const dueText = (date, left) => left == null ? '' : left < 0 ? late(-left) + ' overdue' : left === 0 ? 'Due today' : 'Due ' + day(date);
 const TONE = { success: ['Done', 'Closed', 'Completed', 'Reviewed', 'Paid', 'Current', 'Approved', 'Matched', 'Active', 'On schedule', 'Passed', 'Delivered', 'Complete', 'Final', 'Posted', 'Attached', 'Prepaid', 'Loaded', 'In service'], warning: ['Ready for review', 'Waiting', 'Pending', 'Payment pending', 'Partly paid', 'Due soon', 'Ends soon', 'Partly matched', 'Not matched', 'Needs attention', 'Exception', 'Passed with exceptions', 'Draft', 'Ready'], danger: ['Overdue', 'Late', 'Needs correction', 'Expired', 'Failed', 'Missing', 'Out of service'] };
 export const tone = s => Object.keys(TONE).find(k => TONE[k].includes(s)) || 'neutral';
 export const tag = (s, t = tone(s)) => s ? h`<span class="tag ${t}">${s === 'Ready for review' ? 'Awaiting review' : s}</span>` : '';

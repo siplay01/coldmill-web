@@ -1,9 +1,9 @@
 // Building: overview, systems, one area or system with its history, repairs, recurring work, vendors, quotes, contracts and insurance.
-import { S, h, $, $$, get, patch, call, qs, usd, day, today, plural, tag, empty, user, raw, toast, formBox, table, tabs, title, pickOpt, pager, can, MONTHS } from './lib.js?v=e8f0e2c15f';
-import { crumbs, refresh } from './app.js?v=e8f0e2c15f';
-import { photo } from './pages.js?v=e8f0e2c15f';
-import { pane, upload, pickFiles } from './record.js?v=e8f0e2c15f';
-import { csvBtn } from './money.js?v=e8f0e2c15f';
+import { S, h, $, $$, get, patch, call, qs, usd, day, today, plural, tag, empty, user, raw, toast, formBox, table, tabs, title, pickOpt, pager, can, MONTHS } from './lib.js?v=d6131bc3e6';
+import { crumbs, refresh } from './app.js?v=d6131bc3e6';
+import { photo } from './pages.js?v=d6131bc3e6';
+import { pane, upload, pickFiles } from './record.js?v=d6131bc3e6';
+import { csvBtn } from './money.js?v=d6131bc3e6';
 
 const BT = [['#/building', 'Overview'], ['#/building/systems', 'Systems'], ['#/building/repairs', 'Repairs'], ['#/building/recurring', 'Recurring'], ['#/building/vendors', 'Vendors'], ['#/building/quotes', 'Quotes'], ['#/building/contracts', 'Contracts and insurance']];
 const arch = q => h`<label class="check"><input type="checkbox" data-q="archived" ${q.archived ? raw('checked') : ''}>Archived</label>`, find = (q, t) => h`<input class="grow" type="search" data-q="q" value="${q.q || ''}" placeholder="${t}" aria-label="${t}">`;

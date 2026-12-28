@@ -1,11 +1,11 @@
-import { S, h, get, usd, day, weekday, plural, dueText, tag, empty, user, today } from './lib.js?v=e8f0e2c15f';
-import { crumbs } from './app.js?v=e8f0e2c15f';
-import { work, calendar } from './work.js?v=e8f0e2c15f';
-import { money } from './money.js?v=e8f0e2c15f';
-import { building } from './building.js?v=e8f0e2c15f';
-import { people, account } from './people.js?v=e8f0e2c15f';
-import { files } from './files.js?v=e8f0e2c15f';
-import { settings } from './settings.js?v=e8f0e2c15f';
+import { S, h, get, usd, day, weekday, plural, dueText, tag, empty, user, today } from './lib.js?v=d6131bc3e6';
+import { crumbs } from './app.js?v=d6131bc3e6';
+import { work, calendar } from './work.js?v=d6131bc3e6';
+import { money } from './money.js?v=d6131bc3e6';
+import { building } from './building.js?v=d6131bc3e6';
+import { people, account } from './people.js?v=d6131bc3e6';
+import { files } from './files.js?v=d6131bc3e6';
+import { settings } from './settings.js?v=d6131bc3e6';
 
 export const NAV = [['home', 'Home'], ['work', 'Work'], ['money', 'Money'], ['building', 'Building'], ['people', 'People'], ['files', 'Files'], ['calendar', 'Calendar'], ['settings', 'Settings']];
 export const OWNER_NAV = [['home', 'Home'], ['account', 'My account'], ['files', 'Files'], ['calendar', 'Calendar']];
