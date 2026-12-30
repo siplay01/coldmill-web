@@ -1,5 +1,5 @@
 // Small tools: safe HTML, server calls, dates, money, dialogs, forms.
-import { API, HEADERS } from './config.js?v=a41357552b';
+import { API, HEADERS } from './config.js?v=c15f38d0ad';
 export const S = { me: null, meta: null, access: null, photo: null };
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ESC[c]);
@@ -54,11 +54,16 @@ export const byLevel = f => (a, b) => { const L = Object.keys(S.meta.levels), n 
 export const empty = (a, b = '') => h`<div class="empty"><b>${a}</b>${b}</div>`;
 // cols: [label, row => value, class]; on a phone every row becomes a card. A column is left out while no row has a value, except in a table with totals
 const blank = v => !put(v).replace(/<(?!input|img)[^>]*>/g, '').trim();
-export const table = (all, rows, { open, foot, none = 'Nothing here.' } = {}) => { const cols = foot ? all : all.filter(c => rows.some(r => !blank(c[1](r)))); return rows.length ? h`<div class="tw cards"><table><thead><tr>${cols.map(([l, , c = '']) => h`<th class="${c}">${l}</th>`)}</tr></thead><tbody>${rows.map(r => h`<tr ${open ? h`class="click" data-open="${open(r)}"` : ''}>${cols.map(([l, f, c = ''], i) => h`<td class="${c}" data-l="${l}">${i === 0 && open ? h`<button class="link" data-open="${open(r)}">${f(r)}</button>` : f(r)}</td>`)}</tr>`)}</tbody>${foot ? h`<tfoot><tr>${foot.map((v, i) => h`<td class="${cols[i][2] || ''}" data-l="${cols[i][0]}">${v}</td>`)}</tr></tfoot>` : ''}</table></div>` : empty(none); };
+export const table = (all, rows, { open, foot, cls, none = 'Nothing here.' } = {}) => { const cols = foot ? all : all.filter(c => rows.some(r => !blank(c[1](r)))); return rows.length ? h`<div class="tw cards"><table><thead><tr>${cols.map(([l, , c = '']) => h`<th class="${c}">${l}</th>`)}</tr></thead><tbody>${rows.map(r => h`<tr class="${open ? 'click' : ''} ${cls?.(r) || ''}" ${open ? h`data-open="${open(r)}"` : ''}>${cols.map(([l, f, c = ''], i) => h`<td class="${c}" data-l="${l}">${i === 0 && open ? h`<button class="link" data-open="${open(r)}">${f(r)}</button>` : f(r)}</td>`)}</tr>`)}</tbody>${foot ? h`<tfoot><tr>${foot.map((v, i) => h`<td class="${cols[i][2] || ''}" data-l="${cols[i][0]}">${v}</td>`)}</tr></tfoot>` : ''}</table></div>` : empty(none); };
 export const tabs = (list, on) => h`<nav class="tabs" aria-label="Views">${list.map(([to, t]) => h`<a href="${to}" ${to === on ? raw('aria-current="page"') : ''}>${t}</a>`)}</nav>`;
 export const title = (t, sub, acts = '') => h`<header class="title"><div><h1>${t}</h1>${sub ? h`<p class="sub">${sub}</p>` : ''}</div><div class="acts">${acts}</div></header>`;
 export const pickOpt = (name, label, opts, v = '') => h`<select data-q="${name}" aria-label="${label}"><option value="">${label}</option>${opts.map(o => { const [k, t] = Array.isArray(o) ? o : [o, o]; return h`<option value="${k}" ${String(k) === String(v) ? raw('selected') : ''}>${t}</option>`; })}</select>`;
 export const pager = (total, q, size) => { const o = +q.offset || 0; return total > size ? h`<div class="more"><span class="cap">${o + 1} to ${Math.min(o + size, total)} of ${total}</span><span><button class="btn" data-page="${Math.max(0, o - size)}" ${o ? '' : raw('disabled')}>Back</button> <button class="btn" data-page="${o + size}" ${o + size < total ? '' : raw('disabled')}>Next</button></span></div>` : ''; };
+// payment history of a unit, from dues: a month is this owner's when it is not before the day they are known to own the unit
+export const monthName = m => `${MON[+m.slice(5) - 1]}\u00a0${m.slice(0, 4)}`;
+export const theirs = (u, m) => !!u.since && m >= u.since.slice(0, 7);
+export const tel = p => { const [n, ext] = p.split(/\s*(?:x|ext\.?)\s*(?=\d)/i); return h`<a href="tel:${n.replace(/[^\d+]/g, '')}${ext ? ',' + ext.trim() : ''}">${ext ? `${n} ext. ${ext.trim()}` : p}</a>`; }; // an extension is dialed after a pause
+export const missedCell = u => { const L = u?.missed || []; if (!L.length) return ''; const mine = L.filter(x => theirs(u, x.month)), last = (mine.length ? mine : L).at(-1), old = L.length - mine.length, year = last.month >= addDays(today(), -365).slice(0, 7), who = u.since_from === 'file' ? 'an earlier owner' : 'maybe an earlier owner'; return h`${tag(monthName(last.month), year ? 'danger' : 'neutral')}<span class="cap">${mine.length ? [mine.length > 1 && mine.length + ' in all', old && `${old} more, ${who}`].filter(Boolean).join(', ') : `${old > 1 ? old + ' in all, ' : ''}${who}`}</span>`; };
 export const user = id => S.meta.users.find(u => u.id === id)?.name || '';
 export const can = type => !!S.meta.types[type]?.write;
 

@@ -1,7 +1,7 @@
 // Shell: sign in, navigation, search, new record, notifications.
-import { S, h, $, $$, paint, call, get, post, qs, keep, renew, hasSession, toast, dialog, head, busy, formBox, esc, tag, day, stamp, empty, plural, today, addDays, usd } from './lib.js?v=a41357552b';
-import { PAGES, NAV, OWNER_NAV } from './pages.js?v=a41357552b';
-import { openRecord, newRecord, viewFile } from './record.js?v=a41357552b';
+import { S, h, $, $$, paint, call, get, post, qs, keep, renew, hasSession, toast, dialog, head, busy, formBox, esc, tag, day, stamp, empty, plural, today, addDays, usd } from './lib.js?v=c15f38d0ad';
+import { PAGES, NAV, OWNER_NAV } from './pages.js?v=c15f38d0ad';
+import { openRecord, newRecord, viewFile } from './record.js?v=c15f38d0ad';
 
 const app = $('#app'); let turn = 0, lastPage = '';
 export const go = to => { location.hash = to; };
@@ -33,10 +33,10 @@ async function loadPhoto() { try { S.photo ||= URL.createObjectURL(await call('p
 const nav = () => S.me.role === 'owner' ? OWNER_NAV : NAV, ROLE = { admin: 'Admin', board: 'Board', manager: 'Manager', owner: 'Owner' };
 function shell() {
   const own = S.me.role === 'owner', bar = own ? nav().slice(0, 3) : nav().filter(n => ['home', 'work', 'money'].includes(n[0]));
-  paint(app, h`<a class="sr" href="#main">Skip to content</a><div class="shell"><aside class="rail"><a class="brand" href="#/home"><img class="logo" src="icon.png" alt=""><span><b>${S.meta.property.name}</b></span></a><nav aria-label="Main">${nav().map(([k, t]) => h`<a href="#/${k}" data-nav="${k}">${t}</a>`)}</nav><button class="who" data-do="me">${S.meta.sample ? 'Demo workspace · ' : S.me.name + ' · '}${ROLE[S.me.role]}</button></aside><div><header class="top"><span class="m-brand">${S.meta.property.name}</span><div class="crumbs" id="crumbs"></div>${own ? '' : h`<button class="btn hide-s" data-do="inbox" id="bell">Inbox</button>`}<button class="btn search" data-do="search">Search</button>${own ? '' : h`<button class="btn primary" data-do="new">+ New</button>`}</header><main id="main" tabindex="-1"></main></div></div><nav class="bar" aria-label="Main, phone">${bar.map(([k, t]) => h`<a href="#/${k}" data-nav="${k}">${t}</a>`)}<button data-do="more">More</button></nav>`);
+  paint(app, h`<a class="sr" href="#main">Skip to content</a><div class="shell"><aside class="rail"><a class="brand" href="#/home"><img class="logo" src="icon.png" alt=""><span><b>${S.meta.property.name}</b></span></a><nav aria-label="Main">${nav().map(([k, t]) => h`<a href="#/${k}" data-nav="${k}">${t}</a>`)}</nav><button class="who" data-do="me">${S.meta.sample ? 'Demo workspace · ' : S.me.name + ' · '}${ROLE[S.me.role]}</button></aside><div><header class="top"><span class="m-brand">${S.meta.property.name}</span><div class="crumbs" id="crumbs"></div>${own ? '' : h`<button class="btn hide-s" data-do="inbox" id="bell">Reminders</button>`}<button class="btn search" data-do="search">Search</button>${own ? '' : h`<button class="btn primary" data-do="new">New action</button>`}</header><main id="main" tabindex="-1"></main></div></div><nav class="bar" aria-label="Main, phone">${bar.map(([k, t]) => h`<a href="#/${k}" data-nav="${k}">${t}</a>`)}<button data-do="more">More</button></nav>`);
   bell();
 }
-export async function bell() { if (S.me.role === 'owner') return; try { const n = (await get('notifications')).unread, b = $('#bell'); if (b) b.textContent = n ? `Inbox · ${n > 99 ? '99+' : n}` : 'Inbox'; S.unread = n; } catch { /* shown on the next page */ } }
+export async function bell() { if (S.me.role === 'owner') return; try { const n = (await get('notifications')).unread, b = $('#bell'); if (b) b.textContent = n ? `Reminders · ${n > 99 ? '99+' : n}` : 'Reminders'; S.unread = n; } catch { /* shown on the next page */ } }
 export const crumbs = (...c) => { const el = $('#crumbs'); if (el) paint(el, c.length < 2 ? '' : c.map((x, i) => h`${i ? ' / ' : ''}${Array.isArray(x) ? h`<a href="${x[1]}">${x[0]}</a>` : x}`)); document.title = [c.map(x => Array.isArray(x) ? x[0] : x).at(-1), 'Workspace'].join(' · '); };
 export async function render() {
   if (!S.meta) return; const me = ++turn, r = route(), name = r.path[0] || 'home', allowed = nav().some(n => n[0] === name), page = allowed && PAGES[name], main = $('#main'), key = r.path.join('/'), y = scrollY;
@@ -58,11 +58,11 @@ export function searchBox(title = 'Search records', pick) { // pick(result) for 
 }
 export function newMenu(link, only) {
   const T = (only || ['task', 'work_order', 'note', 'event', 'bill', 'file', 'contact', 'meeting', 'decision', 'draft', 'request', 'quote', 'policy', 'schedule']).filter(t => t === 'file' ? S.meta.types.document.write : S.meta.types[t] && !S.meta.types[t].nocreate);
-  const d = dialog('', h`<div class="dl">${head('New')}<div class="db"><div class="res">${T.map(t => h`<button data-t="${t}"><b class="strong">${t === 'file' ? 'File upload' : S.meta.types[t].label}</b></button>`)}</div></div></div>`);
+  const d = dialog('', h`<div class="dl">${head(link ? 'Add a linked record' : 'New action')}<div class="db"><div class="res all">${T.map(t => h`<button data-t="${t}"><b class="strong">${t === 'file' ? 'File upload' : t === 'contact' ? 'Contractor or person' : S.meta.types[t].label}</b></button>`)}</div></div></div>`);
   d.addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; d.close(); newRecord(b.dataset.t, {}, link); });
 }
 async function inbox() {
-  const d = dialog('drawer', h`<div class="dl">${head('Notifications')}<div class="db"><p class="muted">Loading</p></div></div>`), b = $('.db', d); let all = false;
+  const d = dialog('drawer', h`<div class="dl">${head('Reminders')}<div class="db"><p class="muted">Loading</p></div></div>`), b = $('.db', d); let all = false;
   const draw = async () => { const { rows } = await get('notifications' + qs({ all: all ? 1 : '' })), late = S.me.role === 'admin' && S.meta.last_tick && Date.now() - S.meta.last_tick > 36e5 && !S.meta.sample;
     paint(b, h`<div class="tabs"><a href="#" data-v="0" ${all ? '' : h`aria-current="true"`}>To read</a><a href="#" data-v="1" ${all ? h`aria-current="true"` : ''}>All</a></div>${late ? h`<p class="note danger">Reminders last ran ${stamp(S.meta.last_tick)}. Check Settings.</p>` : ''}${rows.length ? h`<ul class="rel">${rows.map(n => h`<li><span class="w"><button class="link" data-n="${n.id}" data-a="open" data-r="${n.type}:${n.record_id}">${n.title}</button><span class="cap"> ${n.reason} · ${stamp(n.at)}${n.read_at ? '' : ' · new'}${n.snoozed_until && n.snoozed_until > new Date().toISOString() ? ' · until ' + day(n.snoozed_until) : ''}</span></span>${n.done_at ? tag('Done') : h`<span><button class="btn text" data-n="${n.id}" data-a="snooze">Later</button><button class="btn text" data-n="${n.id}" data-a="done">Done</button></span>`}</li>`)}</ul>` : empty('Nothing new.')}${rows.some(n => !n.read_at) ? h`<button class="btn" data-a="all">Mark all as read</button>` : ''}`); bell(); };
   d.addEventListener('click', async e => { const v = e.target.closest('[data-v]'), x = e.target.closest('[data-a]'); try { if (v) { e.preventDefault(); all = v.dataset.v === '1'; await draw(); } if (!x) return; const { a, n, r } = x.dataset; if (a === 'all') await post('notifications/read-all'); if (a === 'done') await post('notifications/' + n, { action: 'done' }); if (a === 'open') { await post('notifications/' + n, { action: 'read' }); d.close(); bell(); const [t, i] = r.split(':'); return openRecord(t, +i); } if (a === 'snooze') return formBox('Remind me later', { until: { type: 'date', label: 'Show again on', req: 1, hint: 'The due date of the record does not change.' } }, { until: addDays(today(), 1) }, async f => { await post('notifications/' + n, { action: 'snooze', until: f.until }); await draw(); }); await draw(); } catch (y) { toast(y.message, 1); } });
@@ -79,7 +79,7 @@ function more() { const skip = S.me.role === 'owner' ? nav().slice(0, 3).map(n =
 const DO = { search: () => searchBox(), new: () => newMenu(), inbox, me, more, retry: () => render() };
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-do]'); if (d) return DO[d.dataset.do](d);
-  const o = e.target.closest('[data-open]'); if (o && !(o.tagName === 'TR' && e.target.closest('a,button,input,select'))) { e.preventDefault(); const [t, i] = o.dataset.open.split(':'); return openRecord(t, +i); }
+  const o = e.target.closest('[data-open]'); if (o && !(o.tagName !== 'BUTTON' && e.target.closest('a,button,input,select'))) { e.preventDefault(); const [t, i] = o.dataset.open.split(':'); return openRecord(t, +i); }
   const n = e.target.closest('[data-new]'); if (n) return newRecord(n.dataset.new, JSON.parse(n.dataset.set || '{}'));
   const f = e.target.closest('[data-file]'); if (f) return viewFile(+f.dataset.file, f.dataset.name);
 });
