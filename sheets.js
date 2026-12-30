@@ -1,10 +1,10 @@
 // Loading the manager's owner ledger and a budget file: choose, preview, load.
-import { S, h, $, get, post, usd, day, today, stamp, plural, tag, empty, raw, toast, busy, table, title, paint, J } from './lib.js?v=7de77d1465';
-import { go } from './app.js?v=7de77d1465';
+import { S, h, $, get, post, usd, day, today, stamp, plural, tag, empty, raw, toast, busy, table, title, paint, J } from './lib.js?v=a41357552b';
+import { go } from './app.js?v=a41357552b';
 
 const KIND = {
-  ledger: { back: ['#/money/dues', 'Dues'], name: 'Owner ledger', text: 'CSV file with the owner ledger from the manager. Lines that are already here are skipped. Nothing is saved until you press Load.', cols: { unit: 'Unit', date: 'Date', desc: 'Description', amount: 'Amount, minus is a payment', charge: 'Charges', payment: 'Payments', account: 'Type of charge' } },
-  budget: { back: ['#/money/budget', 'Budget'], name: 'Budget', text: 'CSV file with one line for each category: a year total, a monthly amount, or twelve months. Nothing is saved until you press Load.', cols: { name: 'Category or line name', total: 'Year total', monthly: 'Amount for one month' } },
+  ledger: { back: ['#/money/dues', 'Dues'], name: 'Owner ledger', text: 'CSV from the manager', cols: { unit: 'Unit', date: 'Date', desc: 'Description', amount: 'Amount, minus is a payment', charge: 'Charges', payment: 'Payments', account: 'Type of charge' } },
+  budget: { back: ['#/money/budget', 'Budget'], name: 'Budget', text: 'CSV, one line for each category', cols: { name: 'Category or line name', total: 'Year total', monthly: 'Amount for one month' } },
 };
 export async function sheet(kind) {
   const K = KIND[kind], head = h`${title(`Load: ${K.name.toLowerCase()}`, K.text, h`<a class="btn" href="${K.back[0]}">Back to ${K.back[1].toLowerCase()}</a>`)}`;
